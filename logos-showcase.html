@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logo Showcase — LogisticsGuru.ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Syne:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0b0d14;
+      --surface:  #111520;
+      --border:   #1e2435;
+      --teal:     #00d4b4;
+      --white:    #eef0f7;
+      --muted:    #5a6275;
+      --mono:     'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--white); font-family: var(--mono); font-size: 14px; }
+    body { padding: 60px 48px 80px; max-width: 1100px; margin: 0 auto; }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 56px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .page-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    /* Logo row */
+    .logo-row {
+      margin-bottom: 56px;
+    }
+
+    .logo-row-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .logo-version {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .logo-desc {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .logo-row-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Swatch grid */
+    .swatches {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 44px 40px;
+      gap: 12px;
+      position: relative;
+      min-height: 160px;
+    }
+
+    /* Backgrounds */
+    .swatch-dark    { background: #0b0d14; color: #eef0f7; }
+    .swatch-surface { background: #111520; color: #eef0f7; }
+    .swatch-white   { background: #ffffff; color: #0b0d14; }
+    .swatch-light   { background: #f4f5f8; color: #0b0d14; }
+
+    .swatch svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .swatch-label {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.38;
+      font-weight: 600;
+      position: absolute;
+      bottom: 14px;
+      left: 40px;
+    }
+
+    /* Scale row */
+    .scale-row {
+      margin-bottom: 56px;
+    }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(4, auto) 1fr;
+      align-items: center;
+      gap: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px;
+    }
+
+    .scale-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .scale-tag {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Side by side comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 56px;
+    }
+
+    .compare-panel {
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 32px;
+      position: relative;
+    }
+
+    .compare-panel-dark { background: #0b0d14; color: #eef0f7; }
+    .compare-panel-white { background: #ffffff; color: #0b0d14; }
+
+    .compare-section-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 32px;
+    }
+
+    .compare-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .compare-logo-label {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 10px;
+    }
+
+    /* Notes section */
+    .notes {
+      border: 1px solid var(--border);
+      padding: 36px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    .notes-col {}
+
+    .notes-heading {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 16px;
+    }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notes-list li {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .notes-list li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+    }
+
+    .notes-list li strong { color: var(--white); }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 0 56px;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 40px 20px 60px; }
+      .swatches { grid-template-columns: 1fr 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .notes { grid-template-columns: 1fr; gap: 32px; }
+      .scale-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-label">Brand Assets</div>
+      <div class="page-title" style="margin-top:6px">LogisticsGuru.ai — Logo Showcase</div>
+    </div>
+    <div style="font-size:10px;color:var(--muted);letter-spacing:0.1em;text-align:right;">
+      v1 · Two options<br>
+      <span style="color:var(--teal)">Dark &amp; light contexts</span>
+    </div>
+  </div>
+
+
+  <!-- ══ LOGO V1 ══ -->
+  <div class="logo-row">
+    <div class="logo-row-header">
+      <span class="logo-version">Logo V1</span>
+      <span class="logo-desc">Mark + Wordmark — document icon with verification sweep</span>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch swatch-dark">
+        <img src="logo-v1.svg" alt="Logo V1 on dark" style="width:200px; color:#eef0f7;" />
+        <span class="swatch-label" style="color:#eef0f7;">Dark bg</span>
+      </div>
+      <div class="swatch swatch-surface">
+        <img src="logo-v1.svg" alt="Logo V1 on surface" style="width:200px; color:#eef0f7;" />
+        <span class="swatch-label" style="color:#eef0f7;">Surface bg</span>
+      </div>
+      <div class="swatch swatch-white">
+        <img src="logo-v1.svg" alt="Logo V1 on white" style="width:200px; filter: invert(1) hue-rotate(180deg) saturate(2);" />
+        <span class="swatch-label" style="color:#0b0d14;">White bg</span>
+      </div>
+      <div class="swatch swatch-light">
+        <img src="logo-v1.svg" alt="Logo V1 on light" style="width:200px; filter: invert(1) hue-rotate(180deg) saturate(2);" />
+        <span class="swatch-label" style="color:#0b0d14;">Light bg</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- V1 inline (uses currentColor properly) -->
+  <div class="logo-row">
+    <div class="logo-row-header">
+      <span class="logo-version">Logo V1</span>
+      <span class="logo-desc">Inline SVG rendering — true currentColor adaptation</span>
+    </div>
+    <div class="swatches">
+      <div class="swatch swatch-dark">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="200" height="52" color="#eef0f7">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#eef0f7;">Dark</span>
+      </div>
+      <div class="swatch swatch-surface">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="200" height="52" color="#eef0f7">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#eef0f7;">Surface</span>
+      </div>
+      <div class="swatch swatch-white">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="200" height="52" color="#0b0d14">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#0b0d14;">White</span>
+      </div>
+      <div class="swatch swatch-light">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="200" height="52" color="#111520">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#111520;">Light</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ LOGO V2 ══ -->
+  <div class="logo-row">
+    <div class="logo-row-header">
+      <span class="logo-version">Logo V2</span>
+      <span class="logo-desc">Typographic — IBM Plex Mono × Cormorant Garamond contrast</span>
+    </div>
+
+    <div class="swatches" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+      <div class="swatch swatch-dark" style="padding: 44px 40px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 76" width="180" height="65" color="#eef0f7">
+          <line x1="0" y1="4" x2="168" y2="4" stroke="#00d4b4" stroke-width="1.5"/>
+          <text x="0" y="26" font-family="'IBM Plex Mono','Courier New',monospace" font-size="11" font-weight="300" letter-spacing="9.6" fill="currentColor" fill-opacity="0.52">logistics</text>
+          <text x="0" y="68" font-family="'Cormorant Garamond','Georgia',serif" font-size="56" font-weight="700" font-style="italic" fill="currentColor">guru<tspan font-size="36" dy="-8" font-weight="600" fill="#00d4b4">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#eef0f7;">Dark</span>
+      </div>
+      <div class="swatch swatch-surface" style="padding: 44px 40px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 76" width="180" height="65" color="#eef0f7">
+          <line x1="0" y1="4" x2="168" y2="4" stroke="#00d4b4" stroke-width="1.5"/>
+          <text x="0" y="26" font-family="'IBM Plex Mono','Courier New',monospace" font-size="11" font-weight="300" letter-spacing="9.6" fill="currentColor" fill-opacity="0.52">logistics</text>
+          <text x="0" y="68" font-family="'Cormorant Garamond','Georgia',serif" font-size="56" font-weight="700" font-style="italic" fill="currentColor">guru<tspan font-size="36" dy="-8" font-weight="600" fill="#00d4b4">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#eef0f7;">Surface</span>
+      </div>
+      <div class="swatch swatch-white" style="padding: 44px 40px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 76" width="180" height="65" color="#0b0d14">
+          <line x1="0" y1="4" x2="168" y2="4" stroke="#00d4b4" stroke-width="1.5"/>
+          <text x="0" y="26" font-family="'IBM Plex Mono','Courier New',monospace" font-size="11" font-weight="300" letter-spacing="9.6" fill="currentColor" fill-opacity="0.52">logistics</text>
+          <text x="0" y="68" font-family="'Cormorant Garamond','Georgia',serif" font-size="56" font-weight="700" font-style="italic" fill="currentColor">guru<tspan font-size="36" dy="-8" font-weight="600" fill="#00a88e">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#0b0d14;">White</span>
+      </div>
+      <div class="swatch swatch-light" style="padding: 44px 40px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 76" width="180" height="65" color="#111520">
+          <line x1="0" y1="4" x2="168" y2="4" stroke="#00d4b4" stroke-width="1.5"/>
+          <text x="0" y="26" font-family="'IBM Plex Mono','Courier New',monospace" font-size="11" font-weight="300" letter-spacing="9.6" fill="currentColor" fill-opacity="0.52">logistics</text>
+          <text x="0" y="68" font-family="'Cormorant Garamond','Georgia',serif" font-size="56" font-weight="700" font-style="italic" fill="currentColor">guru<tspan font-size="36" dy="-8" font-weight="600" fill="#00a88e">.ai</tspan></text>
+        </svg>
+        <span class="swatch-label" style="color:#111520;">Light</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ SCALE ══ -->
+  <div class="logo-row">
+    <div class="logo-row-header">
+      <span class="logo-version">Scale Test</span>
+      <span class="logo-desc">V1 at multiple sizes — legibility at small scales</span>
+    </div>
+    <div style="background: var(--surface); border: 1px solid var(--border); padding: 40px; display: flex; align-items: center; gap: 48px; flex-wrap: wrap;">
+      <div>
+        <div class="scale-tag" style="font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Full size</div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="224" height="58" color="#eef0f7">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+      </div>
+      <div>
+        <div class="scale-tag" style="font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Nav size (×0.65)</div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="146" height="38" color="#eef0f7">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+      </div>
+      <div>
+        <div class="scale-tag" style="font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Small (×0.42)</div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="94" height="24" color="#eef0f7">
+          <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+          <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+          <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+          <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+        </svg>
+      </div>
+      <div>
+        <div class="scale-tag" style="font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Favicon / mark only (24px)</div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 56" width="24" height="36" color="#eef0f7">
+          <rect x="1" y="1" width="36" height="44" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M 28 1 L 37 10" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="7" y1="16" x2="30" y2="16" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.4"/>
+          <line x1="7" y1="24" x2="25" y2="24" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.4"/>
+          <line x1="7" y1="32" x2="19" y2="32" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.4"/>
+          <line x1="16" y1="42" x2="35" y2="8" stroke="#00d4b4" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="16" cy="42" r="4" fill="#00d4b4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ USAGE NOTES ══ -->
+  <div class="notes">
+    <div class="notes-col">
+      <div class="notes-heading">Logo V1 — When to use</div>
+      <ul class="notes-list">
+        <li><strong>Primary logo</strong> — website nav, email signatures, business cards</li>
+        <li><strong>Mark only</strong> — favicon, social media avatar, app icon</li>
+        <li>Works at all sizes down to ~90px width</li>
+        <li>Swap <code>color</code> CSS property to adapt to any background</li>
+        <li>Teal (#00d4b4) accent stays constant on all backgrounds</li>
+      </ul>
+    </div>
+    <div class="notes-col">
+      <div class="notes-heading">Logo V2 — When to use</div>
+      <ul class="notes-list">
+        <li><strong>Hero / editorial contexts</strong> — landing page headers, presentations</li>
+        <li><strong>Large format</strong> — proposals, pitch decks, printed collateral</li>
+        <li>Requires Cormorant Garamond loaded — use fallback Georgia if uncertain</li>
+        <li>Minimum width: ~160px for legibility of "logistics" label</li>
+        <li>On light bg: use #00a88e for teal (more contrast on white)</li>
+      </ul>
+    </div>
+  </div>
+
+</body>
+</html>

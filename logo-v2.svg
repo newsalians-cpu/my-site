@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 76" width="210" height="76" role="img" aria-label="LogisticsGuru.ai typographic logo">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&amp;family=Cormorant+Garamond:ital,wght@1,600;1,700&amp;display=swap');
+    </style>
+  </defs>
+
+  <!-- ── TYPOGRAPHIC LOGO ── -->
+  <!-- Concept: utilitarian monospace "logistics" over dominant italic serif "guru" -->
+  <!-- The contrast IS the brand — functional precision meets domain expertise -->
+
+  <!-- Thin rule above -->
+  <line x1="0" y1="4" x2="168" y2="4" stroke="#00d4b4" stroke-width="1.5"/>
+
+  <!-- "logistics" — IBM Plex Mono, tracked to match "guru.ai" width -->
+  <text
+    x="0" y="26"
+    font-family="'IBM Plex Mono', 'Courier New', monospace"
+    font-size="11"
+    font-weight="300"
+    letter-spacing="9.6"
+    fill="currentColor"
+    fill-opacity="0.52">logistics</text>
+
+  <!-- "guru" — Cormorant Garamond Bold Italic, dominant -->
+  <text
+    x="0" y="68"
+    font-family="'Cormorant Garamond', 'Georgia', serif"
+    font-size="56"
+    font-weight="700"
+    font-style="italic"
+    fill="currentColor">guru<tspan
+      font-size="36"
+      dy="-8"
+      font-weight="600"
+      fill="#00d4b4">.ai</tspan></text>
+
+</svg>

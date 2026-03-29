@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Freight invoice verification for companies shipping with FedEx, UPS, and DHL. Carrier-specific, Python-verified, line-item accurate. Singapore." />
+  <title>LogisticsGuru.ai — Freight Invoice Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* ── WIDGET SYSTEM ── */
+    #widget-system {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 1000;
+      font-family: 'IBM Plex Mono', 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    /* ── Launcher buttons ── */
+    #widget-launchers {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    #widget-launchers.hidden { display: none; }
+
+    .launcher-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .launcher-btn:hover { transform: translateY(-2px); }
+    .btn-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .launcher-primary {
+      background: #00d4b4;
+      color: #0b0d14;
+      box-shadow: 0 4px 24px rgba(0,212,180,0.35);
+    }
+    .launcher-primary:hover {
+      background: #00f2ce;
+      box-shadow: 0 8px 32px rgba(0,212,180,0.4);
+    }
+
+    .launcher-secondary {
+      background: #161b2a;
+      color: #c8ccda;
+      border: 1px solid #1e2435;
+      font-weight: 600;
+    }
+    .launcher-secondary:hover {
+      background: #1e2a40;
+      border-color: #a78bfa;
+      color: #a78bfa;
+    }
+
+    /* ── Widget panels (shared) ── */
+    .widget-panel {
+      width: 360px;
+      background: #111520;
+      border: 1px solid #1e2435;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+      max-height: 520px;
+    }
+    .widget-panel.open {
+      display: flex;
+      animation: panelOpen 0.2s ease forwards;
+    }
+    @keyframes panelOpen {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    #chat-panel     { border-top: 2px solid #00d4b4; }
+    #proposal-panel { border-top: 2px solid #a78bfa; }
+
+    /* ── Panel headers ── */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e2435;
+      background: #161b2a;
+      flex-shrink: 0;
+    }
+    .header-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00d4b4;
+      animation: blink 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    .proposal-dot { background: #a78bfa; }
+    .header-titles {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .header-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #eef0f7;
+    }
+    .header-sub {
+      font-size: 9px;
+      color: #5a6275;
+      letter-spacing: 0.06em;
+    }
+    .panel-close {
+      background: none;
+      border: none;
+      color: #5a6275;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+    .panel-close:hover { color: #eef0f7; }
+
+    /* ── Progress bar (proposal only) ── */
+    .progress-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: #0e1220;
+      border-bottom: 1px solid #1e2435;
+      flex-shrink: 0;
+    }
+    .progress-track {
+      flex: 1;
+      height: 3px;
+      background: #1e2435;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #a78bfa;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .progress-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5a6275;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* ── Messages area ── */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+    .messages-area::-webkit-scrollbar { width: 3px; }
+    .messages-area::-webkit-scrollbar-track { background: transparent; }
+    .messages-area::-webkit-scrollbar-thumb { background: #1e2435; border-radius: 2px; }
+
+    .chat-msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      word-break: break-word;
+      animation: msgIn 0.2s ease forwards;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: #00d4b4;
+      color: #0b0d14;
+      font-weight: 500;
+    }
+    .chat-msg.assistant {
+      align-self: flex-start;
+      background: #161b2a;
+      color: #c8ccda;
+      border: 1px solid #1e2435;
+    }
+    #proposal-messages .chat-msg.user {
+      background: #a78bfa;
+      color: #0b0d14;
+    }
+
+    /* ── Typing indicator ── */
+    .typing-indicator {
+      align-self: flex-start;
+      background: #161b2a;
+      border: 1px solid #1e2435;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .typing-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #5a6275;
+      animation: typingPulse 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingPulse {
+      0%, 80%, 100% { transform: scale(1);   opacity: 0.4; }
+      40%           { transform: scale(1.3); opacity: 1;   }
+    }
+
+    /* ── Input row ── */
+    .chat-input-row {
+      display: flex;
+      border-top: 1px solid #1e2435;
+      flex-shrink: 0;
+    }
+    .chat-input-row textarea {
+      flex: 1;
+      background: #0b0d14;
+      border: none;
+      outline: none;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #eef0f7;
+      resize: none;
+      line-height: 1.5;
+      max-height: 80px;
+    }
+    .chat-input-row textarea::placeholder { color: #3a4055; }
+    .chat-input-row .send-btn {
+      background: none;
+      border: none;
+      border-left: 1px solid #1e2435;
+      padding: 0 16px;
+      cursor: pointer;
+      color: #5a6275;
+      font-size: 16px;
+      transition: color 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-input-row .send-btn:hover { color: #00d4b4; background: #161b2a; }
+    .chat-input-row .send-btn:disabled { opacity: 0.3; cursor: default; }
+    .chat-input-row .send-btn svg { pointer-events: none; }
+    #proposal-send:hover { color: #a78bfa; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.3; }
+    }
+
+    @media (max-width: 420px) {
+      #widget-system  { bottom: 16px; right: 16px; }
+      .widget-panel   { width: calc(100vw - 32px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     NAV
+     ══════════════════════════════ -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo" aria-label="LogisticsGuru.ai">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="168" height="44" color="#eef0f7" style="display:block;">
+      <!-- Document outline -->
+      <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <!-- Fold corner -->
+      <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+      <!-- Line item rows -->
+      <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      <!-- Teal verification sweep -->
+      <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+      <!-- Wordmark -->
+      <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+      <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+    </svg>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#why-us">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+  <a href="#contact" class="nav-cta">Send Your Invoice →</a>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-mobile" id="nav-mobile">
+  <a href="#services" class="nav-mobile-link">Services</a>
+  <a href="#how-it-works" class="nav-mobile-link">How It Works</a>
+  <a href="#why-us" class="nav-mobile-link">Why Us</a>
+  <a href="#contact" class="nav-mobile-link">Contact</a>
+  <a href="#contact" class="nav-cta">Send Your Invoice →</a>
+</div>
+
+<!-- ══════════════════════════════
+     HERO
+     ══════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+
+    <div class="hero-left">
+      <span class="hero-eyebrow">Freight Invoice Verification · FedEx · UPS · DHL · Singapore</span>
+      <h1 class="hero-h1">
+        Your last freight<br>
+        invoice was<br>
+        probably <em>wrong.</em>
+      </h1>
+      <p class="hero-sub">
+        23% of freight invoices contain billing errors. Carriers apply surcharges that don't apply to your account, miscalculate DIM weight, and charge fees outside your contracted terms. LogisticsGuru.ai finds them — line by line, carrier-specific, Python-verified.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">Send Me Your Last Invoice</a>
+        <a href="#how-it-works" class="btn-ghost">See how the audit works →</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="invoice-widget">
+        <div class="widget-bar">
+          <span class="widget-title">Invoice #FX-2024-08847 · Audit Result</span>
+          <span class="widget-badge">ERRORS FOUND</span>
+        </div>
+        <div class="invoice-cols">
+          <span class="invoice-col">Charge</span>
+          <span class="invoice-col" style="text-align:right">Billed</span>
+          <span class="invoice-col" style="text-align:right">Correct</span>
+          <span class="invoice-col" style="text-align:right">Delta</span>
+        </div>
+        <div class="invoice-row">
+          <span class="inv-desc">Base freight</span>
+          <span class="inv-billed">$1,240.00</span>
+          <span class="inv-correct">$1,240.00</span>
+          <span class="inv-delta inv-ok">—</span>
+        </div>
+        <div class="invoice-row">
+          <span class="inv-desc">Fuel surcharge (16.5%)</span>
+          <span class="inv-billed">$204.60</span>
+          <span class="inv-correct">$204.60</span>
+          <span class="inv-delta inv-ok">—</span>
+        </div>
+        <div class="invoice-row">
+          <span class="inv-desc">Residential delivery fee</span>
+          <span class="inv-billed">$6.90</span>
+          <span class="inv-correct">$0.00</span>
+          <span class="inv-delta">−$6.90</span>
+        </div>
+        <div class="invoice-row">
+          <span class="inv-desc">Address correction</span>
+          <span class="inv-billed">$17.50</span>
+          <span class="inv-correct">$0.00</span>
+          <span class="inv-delta">−$17.50</span>
+        </div>
+        <div class="invoice-row">
+          <span class="inv-desc">Peak season surcharge</span>
+          <span class="inv-billed">$312.00</span>
+          <span class="inv-correct">$0.00</span>
+          <span class="inv-delta">−$312.00</span>
+        </div>
+        <div class="invoice-row">
+          <span class="inv-desc">DIM weight adjustment</span>
+          <span class="inv-billed">$94.40</span>
+          <span class="inv-correct">$63.20</span>
+          <span class="inv-delta">−$31.20</span>
+        </div>
+        <div class="invoice-total">
+          <div class="total-left">
+            <div class="total-tag">Total Overcharge</div>
+            <div class="total-pct">26.4% overbilled on this invoice</div>
+          </div>
+          <div class="total-amount">$367.60</div>
+        </div>
+        <div class="widget-footer">
+          <div class="widget-dot"></div>
+          <span class="widget-status">FedEx Express · Python-verified · Audit complete</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     STATS BAR
+     ══════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stat reveal">
+    <div class="stat-num">23%</div>
+    <div class="stat-label">of freight invoices contain billing errors</div>
+  </div>
+  <div class="stat reveal reveal-delay-1">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Carriers covered — FedEx, UPS, DHL</div>
+  </div>
+  <div class="stat reveal reveal-delay-2">
+    <div class="stat-num">48h</div>
+    <div class="stat-label">Standard audit turnaround</div>
+  </div>
+  <div class="stat reveal reveal-delay-3">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Arithmetic verified by Python, not LLM</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ABOUT
+     ══════════════════════════════ -->
+<section class="about" id="about">
+  <div class="about-inner">
+
+    <div class="about-left">
+      <span class="eyebrow reveal">Why This Exists</span>
+      <h2 class="section-heading reveal reveal-delay-1">
+        I built this because I got tired of watching freight invoices go <em>unchallenged.</em>
+      </h2>
+      <div class="about-body reveal reveal-delay-2">
+        <p>
+          I'm Nav — I've spent years working inside freight and logistics, and I kept seeing the same thing: companies moving real goods, building real businesses — and quietly overpaying their carriers every month.
+        </p>
+        <p>
+          Not because they weren't careful. <strong>Freight billing is structured to be hard to audit.</strong> Fuel surcharges that don't match the published index. Peak season fees applied outside the peak window. DIM weight calculated on the wrong divisor. Residential delivery fees on commercial addresses. It's not always fraud — sometimes it's the carrier's system applying a default that doesn't match your contract. Either way, you're paying for it.
+        </p>
+        <p>
+          I started LogisticsGuru.ai to give businesses the same level of scrutiny I'd apply myself — carrier-specific, line-item verified, Python-calculated. No estimation. No rounding guesses. Exact numbers you can take to the carrier and dispute.
+        </p>
+        <div class="about-quote">
+          <p>"The technology is how I scale what I know. The domain knowledge is what makes the audit actually right."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right reveal reveal-delay-2">
+      <div class="about-card">
+        <div class="about-card-label">The Problem</div>
+        <p class="about-card-text">Carrier invoices are dozens of line items, carrier-specific surcharge codes, and fuel adjustment indices that change weekly. Most businesses don't have the bandwidth to verify this — <strong>so they pay.</strong></p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-label">The Approach</div>
+        <p class="about-card-text">Every line item verified against your <strong>contracted rates</strong> and the carrier's own published tariff. Python runs the arithmetic. AI extracts the data. The numbers are exact — not approximated.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-label">The Output</div>
+        <p class="about-card-text">A clean report showing what was billed, what should have been billed, and the delta — with <strong>carrier-specific documentation</strong> ready to file a dispute if you want to recover the difference.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-label">Direct Access</div>
+        <p class="about-card-text">One person runs your audit. <strong>One person answers your questions.</strong> No account manager layer, no support queue, no "I'll escalate this." You talk to the person who did the work.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     SERVICES
+     ══════════════════════════════ -->
+<div class="services" id="services">
+  <div class="services-inner">
+    <div class="services-header">
+      <div>
+        <span class="eyebrow reveal">Services</span>
+        <h2 class="section-heading reveal reveal-delay-1">
+          Four engagements.<br>
+          Clear <em>deliverables.</em>
+        </h2>
+      </div>
+      <p class="services-note reveal reveal-delay-2">
+        No retainer required to start.<br>
+        No bundles, no upsells, no minimum commitment.<br>
+        Pick what fits your situation.
+      </p>
+      <!-- TODO: Update these prices before launch -->
+      <div class="pricing-signal reveal reveal-delay-3">
+        <span class="pricing-item">Invoice audit <em>from S$150</em></span>
+        <span class="pricing-divider">·</span>
+        <span class="pricing-item">Rate benchmarking <em>from S$280</em></span>
+        <span class="pricing-divider">·</span>
+        <span class="pricing-item">Monthly monitoring <em>from S$400/mo</em></span>
+      </div>
+    </div>
+
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <div class="service-tag">Core Service</div>
+        <h3 class="service-title">Freight Invoice Audit</h3>
+        <p class="service-desc">
+          A line-item verification report on one invoice or a batch. Every charge cross-referenced against your contracted rates, current carrier tariffs, and shipment data. Errors flagged, quantified, and ready to act on. Delivered in 48–72 hours.
+        </p>
+        <ul class="service-list">
+          <li>Base freight vs. contracted rate verification</li>
+          <li>Fuel surcharge (indexed vs. applied rate)</li>
+          <li>DIM weight calculation accuracy</li>
+          <li>Surcharge applicability review</li>
+          <li>FedEx, UPS, DHL · Fixed fee per batch</li>
+        </ul>
+      </div>
+
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-tag">Recovery</div>
+        <h3 class="service-title">Overcharge Documentation</h3>
+        <p class="service-desc">
+          Found the error. Now recover it. Carrier-ready dispute documentation formatted the way FedEx, UPS, and DHL actually accept it — with the right claim codes, supporting data, and dispute framing. You file it. I arm you completely.
+        </p>
+        <ul class="service-list">
+          <li>Carrier-specific dispute format</li>
+          <li>Prioritised by recovery value</li>
+          <li>Applicable credit claim codes included</li>
+          <li>Supporting arithmetic attached</li>
+          <li>Add-on to any audit</li>
+        </ul>
+      </div>
+
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-tag">Intelligence</div>
+        <h3 class="service-title">Rate Benchmarking</h3>
+        <p class="service-desc">
+          What are you actually paying versus what you should be paying? I benchmark your rates against current carrier tariff structures and identify your leverage points before you sit down with the carrier's sales rep.
+        </p>
+        <ul class="service-list">
+          <li>Current vs. contracted rate comparison</li>
+          <li>Surcharge structure analysis</li>
+          <li>Negotiation leverage points identified</li>
+          <li>Best run 60–90 days pre-renewal</li>
+          <li>Suitable for FedEx, UPS, DHL contracts</li>
+        </ul>
+      </div>
+
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-tag">Retainer</div>
+        <h3 class="service-title">Monthly Monitoring</h3>
+        <p class="service-desc">
+          Overcharges aren't a one-off event. If your carrier billed you wrong this month, they'll do it again. Monthly monitoring catches it systematically — before it compounds into a number you don't want to think about.
+        </p>
+        <ul class="service-list">
+          <li>Monthly invoice review cycle</li>
+          <li>Trend analysis across billing periods</li>
+          <li>Proactive rate change alerts</li>
+          <li>Direct notification when errors found</li>
+          <li>Flat monthly fee — no per-audit charges</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     HOW IT WORKS
+     ══════════════════════════════ -->
+<section class="why" id="how-it-works" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="why-inner">
+    <div class="why-header">
+      <span class="eyebrow reveal">Process</span>
+      <h2 class="section-heading reveal reveal-delay-1">Three steps.<br><em>No mysteries.</em></h2>
+      <p class="section-sub reveal reveal-delay-2">You send the invoice. We verify it line by line. You get a report with exact figures and documentation to act on.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <div class="why-icon">01 ——</div>
+        <h3 class="why-title">Send Your Invoice</h3>
+        <p class="why-body">Email your FedEx, UPS, or DHL invoice — PDF or CSV. No setup, no contract, no onboarding call. We start from your actual billing data, immediately.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-1">
+        <div class="why-icon">02 ——</div>
+        <h3 class="why-title">We Run the Audit</h3>
+        <p class="why-body">Every line item verified against your contracted rates and current carrier tariffs. Python calculates the arithmetic. No estimation, no rounding guesses — exact figures that hold up in a dispute.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-2">
+        <div class="why-icon">03 ——</div>
+        <h3 class="why-title">You Get the Report</h3>
+        <p class="why-body">A clean report: what was billed, what should have been billed, the delta. With carrier-specific documentation ready to file a dispute if you want to recover the difference.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     WHY US
+     ══════════════════════════════ -->
+<section class="why" id="why-us">
+  <div class="why-inner">
+    <div class="why-header">
+      <span class="eyebrow reveal">Why LogisticsGuru.ai</span>
+      <h2 class="section-heading reveal reveal-delay-1">Domain expertise first.<br><em>Technology is how I scale it.</em></h2>
+      <p class="section-sub reveal reveal-delay-2">There's a difference between software that reads invoices and someone who understands how carriers actually structure their billing.</p>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <div class="why-icon">//</div>
+        <h3 class="why-title">Carrier-Specific, Not Generic</h3>
+        <p class="why-body">Most audit tools flag anomalies. That's not the same as knowing that FedEx's residential surcharge doesn't apply to commercial addresses even if the ZIP maps residential, or that UPS DIM weight uses a different divisor for certain service types. The audit works because the logic is carrier-specific.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-1">
+        <div class="why-icon">∑</div>
+        <h3 class="why-title">Python Does the Math</h3>
+        <p class="why-body">The AI reads the invoice and extracts the data. Python calculates everything else. When the report says you were overcharged $312.40, that figure is the output of deterministic code — not an LLM estimate. It's exact. It holds up when you take it to the carrier.</p>
+      </div>
+      <div class="why-card reveal reveal-delay-2">
+        <div class="why-icon">→</div>
+        <h3 class="why-title">One Person, Direct Access</h3>
+        <p class="why-body">You talk to the person who ran your audit — not a support agent, not an account manager, not an offshore team interpreting my output. Questions get answered with actual context. If something in your invoice is ambiguous, I tell you directly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials section removed — restore with real client quotes before publishing -->
+
+<!-- ══════════════════════════════
+     CTA BLOCK
+     ══════════════════════════════ -->
+<div class="cta-block">
+  <div class="cta-inner">
+    <div>
+      <span class="eyebrow reveal">Get Started</span>
+      <h2 class="cta-heading reveal reveal-delay-1">
+        One invoice.<br>
+        48 hours.<br>
+        You'll know exactly<br>
+        what you're <em>owed.</em>
+      </h2>
+      <p class="cta-sub reveal reveal-delay-2">
+        Send your most recent FedEx, UPS, or DHL invoice. I'll run a full line-item audit and return a report showing every discrepancy — with documentation to dispute it if you want to recover the difference.
+      </p>
+      <p class="cta-sub reveal reveal-delay-2" style="margin-top: -4px;">
+        If the invoice is clean, you'll know that too. Either way: better information than you had before.
+      </p>
+      <div class="cta-code reveal reveal-delay-3">
+        // No setup. No contract. No onboarding call.<br>
+        // PDF or CSV accepted.<br>
+        // First audit turnaround: 48–72 hours.
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <a href="#contact" class="btn-primary" style="display: block; text-align: center; font-size: 14px; padding: 18px 32px; margin-bottom: 16px;">
+        Send Invoice for Audit →
+      </a>
+      <p class="form-alt">Not ready yet? <a href="mailto:nav@logisticsguru.ai?subject=20-minute call request">Book a 20-minute call →</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     CONTACT
+     ══════════════════════════════ -->
+<div class="contact" id="contact">
+  <div class="contact-inner">
+
+    <div class="contact-info">
+      <span class="eyebrow reveal">Contact</span>
+      <h2 class="section-heading reveal reveal-delay-1">Send your invoice.<br><em>I'll start from there.</em></h2>
+      <p class="section-sub reveal reveal-delay-2" style="margin-bottom: 0;">
+        Fill in the form below, then email your invoice to <strong style="color:var(--white)">nav@logisticsguru.ai</strong>. I'll confirm receipt within 24 hours and return the audit within 48–72 hours.
+      </p>
+      <div class="contact-detail reveal reveal-delay-2">
+        <div class="contact-item">
+          <div class="contact-item-label">Response Time</div>
+          <div class="contact-item-val">Within 24 hours</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Audit Turnaround</div>
+          <div class="contact-item-val">48–72 hours from invoice receipt</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Carriers Covered</div>
+          <div class="contact-item-val">FedEx Express, UPS, DHL</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Based In</div>
+          <div class="contact-item-val">Singapore · APAC focus</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Email Directly</div>
+          <div class="contact-item-val"><a href="mailto:nav@logisticsguru.ai" style="color:var(--teal);border-bottom:1px solid var(--teal-dim);transition:border-color .2s;" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--teal-dim)'">nav@logisticsguru.ai</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- TODO: Replace action with Formspree ID once registered at formspree.io -->
+      <form class="form" id="contact-form" action="https://formspree.io/f/REPLACE_WITH_ID" method="POST" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="company">Company</label>
+            <input type="text" id="company" name="company" placeholder="Company name" autocomplete="organization" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Business Email</label>
+          <input type="email" id="email" name="email" placeholder="you@company.com" autocomplete="email" />
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="carrier">Primary Carrier</label>
+            <select id="carrier" name="carrier">
+              <option value="" disabled selected>Select carrier</option>
+              <option value="fedex">FedEx</option>
+              <option value="ups">UPS</option>
+              <option value="dhl">DHL</option>
+              <option value="multiple">Multiple carriers</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="service">Service Needed</label>
+            <select id="service" name="service">
+              <option value="" disabled selected>Select service</option>
+              <option value="audit">Invoice Audit</option>
+              <option value="recovery">Overcharge Recovery</option>
+              <option value="benchmarking">Rate Benchmarking</option>
+              <option value="monitoring">Monthly Monitoring</option>
+              <option value="unsure">Not sure yet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="invoice">Attach Invoice (PDF or CSV — optional here, or email after)</label>
+          <input type="file" id="invoice" name="invoice" accept=".pdf,.csv,.xlsx" />
+        </div>
+
+        <div class="field">
+          <label for="message">Anything specific to check? (optional)</label>
+          <textarea id="message" name="message" placeholder="e.g. I've been using the same carrier for 3 years and suspect peak season charges are being applied year-round..."></textarea>
+        </div>
+
+        <div class="form-submit">
+          <button type="submit" class="btn-submit">Submit for Audit →</button>
+          <p class="form-note">Your invoice data is used solely for the audit and deleted after the report is delivered. I work alone — no third parties, no shared tools. NDA available on request.</p>
+          <p class="form-alt">Or email directly — <a href="mailto:nav@logisticsguru.ai">nav@logisticsguru.ai</a></p>
+        </div>
+      </form>
+
+      <div class="form-success" id="form-success">
+        <h3>Received.</h3>
+        <p>We'll confirm receipt within a few hours and return your audit within 48–72 hours.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     FOOTER
+     ══════════════════════════════ -->
+<footer>
+  <a href="#" class="footer-logo" aria-label="LogisticsGuru.ai">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="120" height="31" color="#5a6275" style="display:block;">
+      <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+      <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+      <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+      <text x="52" y="27" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10.5" font-weight="400" letter-spacing="3.2" fill="currentColor" fill-opacity="0.48">LOGISTICS</text>
+      <text x="52" y="50" font-family="'IBM Plex Mono','Courier New',monospace" font-size="24" font-weight="700" letter-spacing="-0.3" fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+    </svg>
+  </a>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#how-it-works">Process</a></li>
+    <li><a href="#why-us">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <span class="footer-copy">Singapore · © 2025</span>
+</footer>
+
+<!-- ══════════════════════════════
+     JS
+     ══════════════════════════════ -->
+<script>
+  // ── Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ── Mobile nav toggle
+  const hamburger = document.getElementById('hamburger');
+  const navMobile = document.getElementById('nav-mobile');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('active');
+    navMobile.classList.toggle('open');
+  });
+
+  // Close mobile nav on link click
+  navMobile.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navMobile.classList.remove('open');
+    });
+  });
+
+  // ── Scroll reveal (IntersectionObserver)
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        const offset = 72;
+        window.scrollTo({ top: target.offsetTop - offset, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // ── Form submit
+  // Uses Formspree when REPLACE_WITH_ID is set; falls back to mailto for local preview
+  const form = document.getElementById('contact-form');
+  const success = document.getElementById('form-success');
+  const isFormspreeConfigured = !form.action.includes('REPLACE_WITH_ID');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = form.querySelector('#email').value.trim();
+    const name  = form.querySelector('#name').value.trim();
+    if (!name || !email || !email.includes('@')) {
+      form.querySelector(email ? '#name' : '#email').focus();
+      return;
+    }
+
+    if (isFormspreeConfigured) {
+      // Real submission via Formspree
+      const btn = form.querySelector('.btn-submit');
+      btn.textContent = 'Sending…';
+      btn.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          form.style.display = 'none';
+          success.classList.add('visible');
+        } else {
+          btn.textContent = 'Submit for Audit →';
+          btn.disabled = false;
+          alert('Something went wrong. Please email nav@logisticsguru.ai directly.');
+        }
+      } catch {
+        btn.textContent = 'Submit for Audit →';
+        btn.disabled = false;
+        alert('Network error. Please email nav@logisticsguru.ai directly.');
+      }
+    } else {
+      // Local preview fallback — open mailto
+      const carrier  = form.querySelector('#carrier').value || 'not specified';
+      const service  = form.querySelector('#service').value || 'not specified';
+      const message  = form.querySelector('#message').value || '';
+      const body = `Name: ${name}\nEmail: ${email}\nCarrier: ${carrier}\nService: ${service}\nMessage: ${message}`;
+      window.location.href = `mailto:nav@logisticsguru.ai?subject=Audit Request — ${encodeURIComponent(name)}&body=${encodeURIComponent(body)}`;
+    }
+  });
+</script>
+
+<!-- ══════════════════════════════
+     WIDGET SYSTEM
+     ══════════════════════════════ -->
+<div id="widget-system">
+
+  <!-- Q&A Chat Panel -->
+  <div id="chat-panel" class="widget-panel" role="dialog" aria-label="Chat with Nav's assistant">
+    <div class="panel-header">
+      <div class="header-dot"></div>
+      <div class="header-titles">
+        <span class="header-title">Ask me anything</span>
+        <span class="header-sub">Nav's AI · logisticsguru.ai</span>
+      </div>
+      <button class="panel-close" id="chat-close" aria-label="Close chat">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="chat-messages" class="messages-area" aria-live="polite"></div>
+    <div class="chat-input-row">
+      <textarea id="chat-input" rows="1" placeholder="Ask about services, pricing, how it works…" aria-label="Your message"></textarea>
+      <button id="chat-send" class="send-btn" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Proposal Intake Panel -->
+  <div id="proposal-panel" class="widget-panel" role="dialog" aria-label="Get a proposal">
+    <div class="panel-header">
+      <div class="header-dot proposal-dot"></div>
+      <div class="header-titles">
+        <span class="header-title">Get a Proposal</span>
+      </div>
+      <button class="panel-close" id="proposal-close" aria-label="Close proposal">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="progress-container">
+      <div class="progress-track">
+        <div class="progress-fill" id="proposal-progress"></div>
+      </div>
+      <span class="progress-label" id="progress-label">Step 1 of 6</span>
+    </div>
+    <div id="proposal-messages" class="messages-area" aria-live="polite"></div>
+    <div class="chat-input-row">
+      <textarea id="proposal-input" rows="1" placeholder="Type your answer…" aria-label="Your answer"></textarea>
+      <button id="proposal-send" class="send-btn" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Launcher buttons -->
+  <div id="widget-launchers">
+    <button id="proposal-btn" class="launcher-btn launcher-secondary">
+      <svg class="btn-icon" viewBox="0 0 18 18" fill="none">
+        <rect x="3" y="1" width="12" height="16" rx="1" stroke="currentColor" stroke-width="1.3" fill="none"/>
+        <line x1="6" y1="5.5" x2="12" y2="5.5" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+        <line x1="6" y1="8.5" x2="11" y2="8.5" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+        <line x1="6" y1="11.5" x2="9" y2="11.5" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      </svg>
+      Get Proposal
+    </button>
+    <button id="chat-btn" class="launcher-btn launcher-primary">
+      <svg class="btn-icon" viewBox="0 0 18 18" fill="none">
+        <path d="M9 1C4.58 1 1 4.13 1 8c0 1.74.67 3.33 1.78 4.56L2 17l4.5-1.4C7.27 15.85 8.12 16 9 16c4.42 0 8-3.13 8-7s-3.58-8-8-8z" fill="currentColor"/>
+      </svg>
+      Ask me anything
+    </button>
+  </div>
+
+</div>
+
+<script>
+  // ── Shared launcher management
+  const launchers = document.getElementById('widget-launchers');
+  function hideLaunchers() { launchers.classList.add('hidden'); }
+  function showLaunchers() { launchers.classList.remove('hidden'); }
+
+  // ── Q&A Chat Widget ──
+  (function () {
+    const panel    = document.getElementById('chat-panel');
+    const closeBtn = document.getElementById('chat-close');
+    const openBtn  = document.getElementById('chat-btn');
+    const msgArea  = document.getElementById('chat-messages');
+    const input    = document.getElementById('chat-input');
+    const sendBtn  = document.getElementById('chat-send');
+    const history  = [];
+
+    function open() {
+      hideLaunchers();
+      panel.classList.add('open');
+      if (history.length === 0) addGreeting();
+      setTimeout(() => input.focus(), 220);
+    }
+
+    function close() {
+      panel.classList.remove('open');
+      showLaunchers();
+    }
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+
+    function addGreeting() {
+      appendMsg('assistant',
+        "Hi! I'm Nav's assistant. Ask me anything about freight invoice audits, how the service works, or pricing — I'll keep it short and straight."
+      );
+    }
+
+    function appendMsg(role, text) {
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + role;
+      div.textContent = text;
+      msgArea.appendChild(div);
+      msgArea.scrollTop = msgArea.scrollHeight;
+      return div;
+    }
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'typing-indicator';
+      div.id = 'chat-typing';
+      div.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      msgArea.appendChild(div);
+      msgArea.scrollTop = msgArea.scrollHeight;
+    }
+
+    function hideTyping() {
+      const t = document.getElementById('chat-typing');
+      if (t) t.remove();
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text || sendBtn.disabled) return;
+
+      appendMsg('user', text);
+      history.push({ role: 'user', content: text });
+      input.value = '';
+      input.style.height = 'auto';
+      sendBtn.disabled = true;
+      input.disabled = true;
+      showTyping();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+        });
+        hideTyping();
+        if (!res.ok) {
+          appendMsg('assistant', "Something went wrong on my end. Reach out directly at nav@logisticsguru.ai.");
+        } else {
+          const { reply } = await res.json();
+          appendMsg('assistant', reply);
+          history.push({ role: 'assistant', content: reply });
+        }
+      } catch (err) {
+        hideTyping();
+        appendMsg('assistant', "Network error. Try emailing nav@logisticsguru.ai directly.");
+      } finally {
+        sendBtn.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 80) + 'px';
+    });
+  })();
+
+  // ── Proposal Intake Widget ──
+  (function () {
+    const panel         = document.getElementById('proposal-panel');
+    const closeBtn      = document.getElementById('proposal-close');
+    const openBtn       = document.getElementById('proposal-btn');
+    const msgArea       = document.getElementById('proposal-messages');
+    const input         = document.getElementById('proposal-input');
+    const sendBtn       = document.getElementById('proposal-send');
+    const progressFill  = document.getElementById('proposal-progress');
+    const progressLabel = document.getElementById('progress-label');
+    const history       = [];
+    let started         = false;
+    let complete        = false;
+
+    // Disable input until autoStart completes
+    input.disabled  = true;
+    sendBtn.disabled = true;
+
+    function updateProgress(step) {
+      progressFill.style.width = ((step / 6) * 100) + '%';
+      progressLabel.textContent = 'Step ' + step + ' of 6';
+    }
+
+    function open() {
+      hideLaunchers();
+      panel.classList.add('open');
+      if (!started) { started = true; autoStart(); }
+      else { setTimeout(() => input.focus(), 220); }
+    }
+
+    function close() {
+      panel.classList.remove('open');
+      showLaunchers();
+    }
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+
+    async function autoStart() {
+      showTyping();
+      history.push({ role: 'user', content: "I'd like to get a proposal." });
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+        });
+        hideTyping();
+        if (!res.ok) {
+          appendMsg('assistant', "Something went wrong. Try emailing nav@logisticsguru.ai directly.");
+        } else {
+          const data = await res.json();
+          appendMsg('assistant', data.reply);
+          history.push({ role: 'assistant', content: data.reply });
+          if (data.intake_step) updateProgress(data.intake_step);
+        }
+      } catch (err) {
+        hideTyping();
+        appendMsg('assistant', "Network error. Try emailing nav@logisticsguru.ai directly.");
+      } finally {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        setTimeout(() => input.focus(), 100);
+      }
+    }
+
+    function appendMsg(role, text) {
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + role;
+      div.textContent = text;
+      msgArea.appendChild(div);
+      msgArea.scrollTop = msgArea.scrollHeight;
+      return div;
+    }
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'typing-indicator';
+      div.id = 'proposal-typing';
+      div.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      msgArea.appendChild(div);
+      msgArea.scrollTop = msgArea.scrollHeight;
+    }
+
+    function hideTyping() {
+      const t = document.getElementById('proposal-typing');
+      if (t) t.remove();
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text || sendBtn.disabled || complete) return;
+
+      appendMsg('user', text);
+      history.push({ role: 'user', content: text });
+      input.value = '';
+      input.style.height = 'auto';
+      sendBtn.disabled = true;
+      input.disabled = true;
+      showTyping();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+        });
+        hideTyping();
+
+        if (!res.ok) {
+          appendMsg('assistant', "Something went wrong. Try emailing nav@logisticsguru.ai directly.");
+          sendBtn.disabled = false;
+          input.disabled = false;
+          input.focus();
+          return;
+        }
+
+        const data = await res.json();
+        appendMsg('assistant', data.reply);
+        history.push({ role: 'assistant', content: data.reply });
+
+        if (data.intake_step) updateProgress(data.intake_step);
+
+        if (data.intake_complete) {
+          complete = true;
+          progressFill.style.width = '100%';
+          progressLabel.textContent = 'Complete';
+          input.disabled = true;
+          input.placeholder = 'Intake complete';
+          sendBtn.disabled = true;
+          // Fire-and-forget: send to generate-proposal stub
+          fetch('/api/generate-proposal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ intake_data: data.intake_data, conversation: history }),
+          }).catch(err => console.error('generate-proposal error:', err));
+        } else {
+          sendBtn.disabled = false;
+          input.disabled = false;
+          input.focus();
+        }
+      } catch (err) {
+        hideTyping();
+        appendMsg('assistant', "Network error. Try emailing nav@logisticsguru.ai directly.");
+        sendBtn.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 80) + 'px';
+    });
+  })();
+</script>
+
+</body>
+</html>

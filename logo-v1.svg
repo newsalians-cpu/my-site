@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 58" width="224" height="58" role="img" aria-label="LogisticsGuru.ai logo">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&amp;display=swap');
+    </style>
+  </defs>
+
+  <!-- ── MARK: Invoice document + teal verification sweep ── -->
+
+  <!-- Document outline -->
+  <rect x="1" y="7" width="36" height="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+
+  <!-- Fold corner (top-right) -->
+  <path d="M 28 7 L 37 16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M 28 7 L 28 16 L 37 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.3"/>
+
+  <!-- Line item rows -->
+  <line x1="7" y1="22" x2="30" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+  <line x1="7" y1="30" x2="25" y2="30" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+  <line x1="7" y1="38" x2="19" y2="38" stroke="currentColor" stroke-width="1" stroke-opacity="0.35"/>
+
+  <!-- Teal verification sweep line -->
+  <line x1="16" y1="46" x2="35" y2="11" stroke="#00d4b4" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Teal anchor dot -->
+  <circle cx="16" cy="46" r="3" fill="#00d4b4"/>
+
+  <!-- ── WORDMARK ── -->
+
+  <!-- "LOGISTICS" label — tracked, muted -->
+  <text
+    x="52" y="27"
+    font-family="'IBM Plex Mono', 'Courier New', monospace"
+    font-size="10.5"
+    font-weight="400"
+    letter-spacing="3.2"
+    fill="currentColor"
+    fill-opacity="0.48">LOGISTICS</text>
+
+  <!-- "guru.ai" dominant -->
+  <text
+    x="52" y="50"
+    font-family="'IBM Plex Mono', 'Courier New', monospace"
+    font-size="24"
+    font-weight="700"
+    letter-spacing="-0.3"
+    fill="currentColor">guru<tspan fill="#00d4b4">.ai</tspan></text>
+
+</svg>
